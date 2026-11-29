@@ -155,6 +155,21 @@ const recent = articles.slice(0, 3);
 outputs.set('index.html', replaceCards(home, 'blog-track', recent, true, ''));
 outputs.set(websitePage, replaceCards(read(websitePage), 'blog-track', recent, true, '../'));
 let newIndex = replaceCards(index, 'blog-index-grid', articles, false, '../');
+// Keep critical blog-index geometry with the HTML, including during asset deployment.
+const blogIndexTabletStyles = `<style id="blog-index-tablet-layout">
+@media (width > 680px) and (max-width: 900px) {
+    .blog-index-grid .blog-card { display: flex; flex-direction: column; height: auto; border-radius: 24px; }
+    .blog-index-grid .blog-card-image { flex: none; aspect-ratio: var(--preview-ratio, 2 / 1); }
+    .blog-index-grid .blog-card-copy { flex: 1; justify-content: flex-start; padding: 22px 24px 24px; }
+    .blog-index-grid .blog-card h2 { margin: 13px 0 11px; font-size: clamp(1.55rem, 1.7vw, 1.95rem); line-height: 1.08; }
+    .blog-index-grid .blog-card-link { margin-top: auto; padding-top: 17px; }
+}
+</style>`;
+const blogIndexTabletPattern = /<style id="blog-index-tablet-layout">[\s\S]*?<\/style>/;
+newIndex = blogIndexTabletPattern.test(newIndex)
+    ? newIndex.replace(blogIndexTabletPattern, blogIndexTabletStyles)
+    : newIndex.replace('</head>', blogIndexTabletStyles + '\n</head>');
+
 newIndex = newIndex.replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g, (all, json) => {
     const schema = JSON.parse(json);
     if (schema['@type'] !== 'CollectionPage') return all;
