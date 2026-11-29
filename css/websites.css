@@ -11,10 +11,6 @@
 .website-case-link .case-media img { object-position: center top; }
 .website-case-caption { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 20px; color: var(--text); font-size: 15px; font-weight: 750; }
 .website-case-caption span { color: var(--cyan); font-size: 20px; }
-.website-case-brand { display: grid; place-items: center; background: radial-gradient(ellipse at 50% 24%, #8e49ef, #442295 70%, #251759); }
-.website-case-mark { display: grid; gap: 4px; padding-bottom: 24px; text-align: center; color: #ffe345; }
-.website-case-mark span { letter-spacing: .24em; }
-.website-case-mark b { font-size: clamp(22px, 3vw, 42px); font-weight: 900; letter-spacing: -.04em; }
 
 .website-project-container { max-width: 1100px; }
 .website-project-heading { margin-bottom: 28px; }
