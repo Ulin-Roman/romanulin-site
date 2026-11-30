@@ -1025,15 +1025,6 @@ p { margin-bottom: 1rem; }
 .blog-index-heading p { margin: 16px auto 0; color: var(--muted); font-size: var(--subtitle-size); line-height: 1.65; }
 .blog-index-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); align-items: stretch; gap: 22px; }
 .blog-index-grid .blog-card { width: 100%; }
-/* Keep index cards vertical between the mobile and desktop breakpoints. */
-@media (width > 680px) and (max-width: 900px) {
-    .blog-index-grid .blog-card { display: flex; flex-direction: column; height: auto; border-radius: 24px; }
-    .blog-index-grid .blog-card-image { flex: none; aspect-ratio: var(--preview-ratio, 2 / 1); }
-    .blog-index-grid .blog-card-copy { flex: 1; justify-content: flex-start; padding: 22px 24px 24px; }
-    .blog-index-grid .blog-card h2 { margin: 13px 0 11px; font-size: clamp(1.55rem, 1.7vw, 1.95rem); line-height: 1.08; }
-    .blog-index-grid .blog-card-link { margin-top: auto; padding-top: 17px; }
-}
-
 /* Photo crops chosen individually; screenshots retain the complete image. */
 :is(.blog-card-image, .related-article) img:is([src$="/agentstvo-ili-frilans-v-2026.jpg"], [src*="/agentstvo-ili-frilans-v-2026.jpg.webp"]) { --preview-fit: cover; --preview-position: 50% 35%; }
 :is(.blog-card-image, .related-article) img:is([src$="/pamyatka-direktologa-2026.jpg"], [src*="/pamyatka-direktologa-2026.jpg.webp"]) { --preview-fit: cover; --preview-position: 50% 35%; }
