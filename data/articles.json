@@ -1,5 +1,19 @@
 [
   {
+    "slug": "keys-avtovykup-yandex-direct",
+    "title": "1-й месяц автовыкупа в Яндекс Директ",
+    "published": "2026-12-10",
+    "date": "10 декабря 2026",
+    "description": "45 конверсий за первый месяц рекламы автовыкупа в Санкт-Петербурге и Ленинградской области: 55 200 ₽ с НДС, настройки сайта, аналитика и ТМК.",
+    "image": "img/blog/keys-avtovykup-yandex-direct.webp",
+    "width": 1536,
+    "height": 820,
+    "alt": "Статистика Яндекс Директа по автовыкупу с 24 октября по 24 ноября 2026 года: 45 конверсий при расходе 55 200 ₽",
+    "category": "case",
+    "categoryLabel": "Кейсы",
+    "views": "0"
+  },
+  {
     "slug": "korrektirovki-po-ploshchadkam-yandex-direct",
     "title": "В Яндекс Директе появились корректировки по площадкам!",
     "published": "2026-12-01",
@@ -11,7 +25,7 @@
     "alt": "Управление показами в Яндекс Директе: корректировки −100% для категорий мобильных приложений на iOS и Android",
     "category": "news",
     "categoryLabel": "Новости",
-    "views": "1.05K"
+    "views": "1.06K"
   },
   {
     "slug": "keys-ukladka-plitki-yandex-direct",
@@ -25,7 +39,7 @@
     "alt": "Статистика рекламы укладки плитки в Яндекс Директе по месяцам: расход, клики, 265 заявок и звонков и 62 перехода в мессенджеры",
     "category": "case",
     "categoryLabel": "Кейсы",
-    "views": "1.93K"
+    "views": "1.94K"
   },
   {
     "slug": "yandex-pay-lichnyy-opyt",
@@ -54,7 +68,7 @@
     "alt": "Расширение для Яндекс Директа: список кампаний со статусами обучения стратегий, массовыми действиями и кнопками клонирования",
     "category": "practice",
     "categoryLabel": "Практика",
-    "views": "2.07K"
+    "views": "2.08K"
   },
   {
     "slug": "klonirovanie-tmk-yandex-direct",
@@ -68,7 +82,7 @@
     "alt": "Форма клонирования товарной кампании в Яндекс Директе с настройками ссылки, фида, регионов, стратегии, бюджета и объявлений",
     "category": "practice",
     "categoryLabel": "Практика",
-    "views": "2.02K"
+    "views": "2.03K"
   },
   {
     "slug": "yandex-direct-osnovnye-funktsii-vosstanovleny",
