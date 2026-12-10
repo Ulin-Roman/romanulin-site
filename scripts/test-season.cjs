@@ -17,11 +17,11 @@ const check = (timestamp, active, nextChange) => {
 check(promotionStart - 1, false, promotionStart);
 check(promotionStart, true, promotionEnd);
 check(promotionEnd - 1, true, promotionEnd);
-check(promotionEnd, false, midnight(2026, 12, 13));
-check(promotionEnd + 1, false, midnight(2026, 12, 13));
+check(promotionEnd, false, midnight(2026, 12, 2));
+check(promotionEnd + 1, false, midnight(2026, 12, 2));
 for (let year = 2026; year <= 2030; year++) {
     const end = midnight(year, 1, 13);
-    const start = midnight(year, 12, 13);
+    const start = midnight(year, 12, 2);
     check(end - 1, true, end);
     check(end, false, year === 2026 ? promotionStart : start);
     check(end + 1, false, year === 2026 ? promotionStart : start);
@@ -34,9 +34,9 @@ const previousTimezone = process.env.TZ;
 try {
     for (const timezone of ['UTC', 'America/Los_Angeles', 'Asia/Tokyo', 'Europe/Moscow']) {
         process.env.TZ = timezone;
-        check(promotionEnd, false, midnight(2026, 12, 13));
+        check(promotionEnd, false, midnight(2026, 12, 2));
         check(midnight(2027, 1, 13) - 1, true, midnight(2027, 1, 13));
-        check(midnight(2030, 12, 13), true, midnight(2031, 1, 13));
+        check(midnight(2030, 12, 2), true, midnight(2031, 1, 13));
     }
 } finally {
     if (previousTimezone === undefined) delete process.env.TZ;
@@ -99,7 +99,7 @@ assert.equal(page.delay(), 86400000, 'long timeout is capped at 24 hours');
 page.window.holidaySeason.refresh();
 assert.equal(page.events.length, 1, 'unchanged state must not dispatch');
 assert.equal(page.timers.size, 1, 'refresh must replace, not multiply timers');
-page.setTime(midnight(2026, 12, 13));
+page.setTime(midnight(2026, 12, 2));
 page.fire('document', 'visibilitychange');
 assert.equal(page.window.holidaySeason.active, true, 'wake after throttled timer must refresh');
 assert.equal(page.events.length, 2);
@@ -110,9 +110,9 @@ assert.equal(page.events.length, 3);
 vm.runInContext(code, page.context);
 assert.equal(page.events.length, 3);
 assert.equal(page.timers.size, 1, 'duplicate loading must reuse the controller');
-const december = browser(midnight(2028, 12, 13) - 1);
+const december = browser(midnight(2028, 12, 2) - 1);
 assert.equal(december.delay(), 1);
-december.setTime(midnight(2028, 12, 13));
+december.setTime(midnight(2028, 12, 2));
 december.runTimer();
 assert.equal(december.window.holidaySeason.active, true);
 assert.equal(december.window.holidaySeason.nextChange, midnight(2029, 1, 13));
