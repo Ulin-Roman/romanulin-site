@@ -31,7 +31,7 @@
         if (!Number.isFinite(timestamp) || Math.abs(timestamp) > 8.64e15) throw new RangeError('Invalid timestamp');
         const year = parts(timestamp).year;
         const januaryEnd = midnight(year, 1, 13);
-        const decemberStart = midnight(year, 12, 13);
+        const decemberStart = midnight(year, 12, 2);
         let active;
         let nextChange;
         if (timestamp < januaryEnd) {
