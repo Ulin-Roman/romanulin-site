@@ -1,5 +1,19 @@
 [
   {
+    "slug": "maksimum-vidimosti-v-poiske",
+    "title": "Новая стратегия в Яндекс Директе: «Максимум видимости в Поиске»!",
+    "published": "2026-12-15",
+    "date": "15 декабря 2026",
+    "description": "Чем новая стратегия отличается от «Максимума кликов» и «Максимума конверсий», кому она полезна и какие метрики смотреть в отчётах.",
+    "image": "img/blog/previews/maksimum-vidimosti-v-poiske.jpg.webp",
+    "width": 1200,
+    "height": 675,
+    "alt": "Роман Улин с лупой на обложке статьи о стратегии «Максимум видимости в Поиске»",
+    "category": "news",
+    "categoryLabel": "Новости",
+    "views": "0"
+  },
+  {
     "slug": "keys-avtovykup-yandex-direct",
     "title": "1-й месяц автовыкупа в Яндекс Директ",
     "published": "2026-12-10",
@@ -11,7 +25,7 @@
     "alt": "Статистика Яндекс Директа по автовыкупу с 24 октября по 24 ноября 2026 года: 45 конверсий при расходе 55 200 ₽",
     "category": "case",
     "categoryLabel": "Кейсы",
-    "views": "576"
+    "views": "636"
   },
   {
     "slug": "korrektirovki-po-ploshchadkam-yandex-direct",
@@ -25,7 +39,7 @@
     "alt": "Управление показами в Яндекс Директе: корректировки −100% для категорий мобильных приложений на iOS и Android",
     "category": "news",
     "categoryLabel": "Новости",
-    "views": "1.14K"
+    "views": "1.18K"
   },
   {
     "slug": "keys-ukladka-plitki-yandex-direct",
@@ -39,7 +53,7 @@
     "alt": "Статистика рекламы укладки плитки в Яндекс Директе по месяцам: расход, клики, 265 заявок и звонков и 62 перехода в мессенджеры",
     "category": "case",
     "categoryLabel": "Кейсы",
-    "views": "1.97K"
+    "views": "1.99K"
   },
   {
     "slug": "yandex-pay-lichnyy-opyt",
@@ -68,7 +82,7 @@
     "alt": "Расширение для Яндекс Директа: список кампаний со статусами обучения стратегий, массовыми действиями и кнопками клонирования",
     "category": "practice",
     "categoryLabel": "Практика",
-    "views": "2.11K"
+    "views": "2.12K"
   },
   {
     "slug": "klonirovanie-tmk-yandex-direct",
@@ -82,7 +96,7 @@
     "alt": "Форма клонирования товарной кампании в Яндекс Директе с настройками ссылки, фида, регионов, стратегии, бюджета и объявлений",
     "category": "practice",
     "categoryLabel": "Практика",
-    "views": "2.05K"
+    "views": "2.06K"
   },
   {
     "slug": "yandex-direct-osnovnye-funktsii-vosstanovleny",
@@ -96,7 +110,7 @@
     "alt": "Сообщение Яндекс Директа о восстановлении основных функций: регистрации аккаунтов, управления счётом, создания и редактирования кампаний",
     "category": "news",
     "categoryLabel": "Новости",
-    "views": "1.82K"
+    "views": "1.83K"
   },
   {
     "slug": "yandex-metrika-zarabotala",
@@ -152,7 +166,7 @@
     "alt": "Интерфейс Яндекс Директа с обновлением товарных объявлений и страниц каталога в ЕПК",
     "category": "news",
     "categoryLabel": "Новости",
-    "views": "2.38K"
+    "views": "2.39K"
   },
   {
     "slug": "keys-seks-shop-1-god",
@@ -166,7 +180,7 @@
     "alt": "Статистика рекламы интернет-магазина для взрослых с сентября 2025 по сентябрь 2026 года: расходы, клики и конверсии по месяцам",
     "category": "case",
     "categoryLabel": "Кейсы",
-    "views": "2.15K"
+    "views": "2.17K"
   },
   {
     "slug": "sayt-za-2-chasa-s-gpt",
@@ -194,7 +208,7 @@
     "alt": "Иллюстрация к статье «Расширенный геотаргетинг теперь не отключить!»",
     "category": "strategy",
     "categoryLabel": "Стратегия",
-    "views": "1.91K"
+    "views": "1.92K"
   },
   {
     "slug": "agentstvo-ili-frilans-v-2026",
@@ -208,7 +222,7 @@
     "alt": "Иллюстрация к статье «Агентство или фриланс в 2026?!»",
     "category": "practice",
     "categoryLabel": "Практика",
-    "views": "2.16K"
+    "views": "2.17K"
   },
   {
     "slug": "kak-otlichit-reklamu-ot-organiki",
@@ -236,7 +250,7 @@
     "alt": "Иллюстрация к статье «Памятка директолога 2026»",
     "category": "practice",
     "categoryLabel": "Практика",
-    "views": "2.59K"
+    "views": "2.6K"
   },
   {
     "slug": "kolltreking-v-yandex-direct",
@@ -1403,7 +1417,7 @@
     "alt": "Иллюстрация к статье «Как запускать РСЯ в 2025 году?»",
     "category": "strategy",
     "categoryLabel": "Стратегия",
-    "views": "2.54K"
+    "views": "2.55K"
   },
   {
     "slug": "3-glavnyh-voprosa-klientu",
@@ -1585,7 +1599,7 @@
     "alt": "Иллюстрация к статье «Где брать клиентов Директологу фрилансеру в 2025 году?»",
     "category": "practice",
     "categoryLabel": "Практика",
-    "views": "843"
+    "views": "844"
   },
   {
     "slug": "kogda-nuzhen-kolltreking",
@@ -1599,7 +1613,7 @@
     "alt": "Иллюстрация к статье «Когда нужен коллтрекинг?»",
     "category": "analytics",
     "categoryLabel": "Аналитика",
-    "views": "754"
+    "views": "755"
   },
   {
     "slug": "idealnoe-obyavlenie-na-poiske",
@@ -1613,7 +1627,7 @@
     "alt": "Иллюстрация к статье «Идеальное объявление на Поиске»",
     "category": "analytics",
     "categoryLabel": "Аналитика",
-    "views": "873"
+    "views": "874"
   },
   {
     "slug": "vse-esche-chistish-ploschadki-v-mk-togda-my-idem-k-vam",
@@ -1627,7 +1641,7 @@
     "alt": "Иллюстрация к статье «Всё ещё чистишь площадки в МК? Тогда мы идём к вам!»",
     "category": "analytics",
     "categoryLabel": "Аналитика",
-    "views": "847"
+    "views": "848"
   },
   {
     "slug": "reputatsiya-dlya-direktologa",
@@ -1641,7 +1655,7 @@
     "alt": "Иллюстрация к статье «Репутация для директолога»",
     "category": "strategy",
     "categoryLabel": "Стратегия",
-    "views": "677"
+    "views": "678"
   },
   {
     "slug": "pochemu-mnogo-rk-na-klikah-ploho",
@@ -1655,7 +1669,7 @@
     "alt": "Иллюстрация к статье «Почему много рк на кликах - плохо»",
     "category": "strategy",
     "categoryLabel": "Стратегия",
-    "views": "687"
+    "views": "688"
   },
   {
     "slug": "zakladki-po-proektam-ili-kak-vesti-mnogo-proektov",
@@ -1669,7 +1683,7 @@
     "alt": "Иллюстрация к статье «Закладки по проектам или как вести много проектов»",
     "category": "analytics",
     "categoryLabel": "Аналитика",
-    "views": "930"
+    "views": "932"
   },
   {
     "slug": "kak-prokachat-rk-za-ozk",
@@ -1683,7 +1697,7 @@
     "alt": "Иллюстрация к статье «Как прокачать рк за ОЗК»",
     "category": "analytics",
     "categoryLabel": "Аналитика",
-    "views": "824"
+    "views": "825"
   },
   {
     "slug": "modifikatsiya-rasshireniya-dlya-chistki-ploschadok-v-setyah",
@@ -1697,7 +1711,7 @@
     "alt": "Иллюстрация к статье «Модификация расширения для чистки площадок в сетях»",
     "category": "practice",
     "categoryLabel": "Практика",
-    "views": "815"
+    "views": "816"
   },
   {
     "slug": "ponedelnik-direktologa",
@@ -1711,7 +1725,7 @@
     "alt": "Иллюстрация к статье «Понедельник Директолога»",
     "category": "analytics",
     "categoryLabel": "Аналитика",
-    "views": "743"
+    "views": "744"
   },
   {
     "slug": "kak-raskrutit-svoy-tg-kanal",
@@ -1725,7 +1739,7 @@
     "alt": "Иллюстрация к статье «Как раскрутить свой ТГ-канал»",
     "category": "practice",
     "categoryLabel": "Практика",
-    "views": "752"
+    "views": "753"
   },
   {
     "slug": "kak-direktologu-besplatno-raskrutitsya-v-internete",
@@ -1739,7 +1753,7 @@
     "alt": "Иллюстрация к статье «Как директологу бесплатно раскрутиться в интернете?»",
     "category": "strategy",
     "categoryLabel": "Стратегия",
-    "views": "797"
+    "views": "798"
   },
   {
     "slug": "ne-delay-obschuyu-epk-na-poisk-i-seti-odnovremenno",
@@ -1753,7 +1767,7 @@
     "alt": "Иллюстрация к статье «Не делай общую ЕПК на поиск и сети одновременно»",
     "category": "strategy",
     "categoryLabel": "Стратегия",
-    "views": "730"
+    "views": "731"
   },
   {
     "slug": "obuchenie-strategiy-vo-glave-ugla",
@@ -1767,7 +1781,7 @@
     "alt": "Иллюстрация к статье «Обучение стратегий во главе угла.»",
     "category": "strategy",
     "categoryLabel": "Стратегия",
-    "views": "768"
+    "views": "769"
   },
   {
     "slug": "reklamiruysya-vezde",
@@ -1781,7 +1795,7 @@
     "alt": "Иллюстрация к статье «Рекламируйся везде!»",
     "category": "practice",
     "categoryLabel": "Практика",
-    "views": "652"
+    "views": "653"
   },
   {
     "slug": "rasshirenie-dlya-chistki-ploschadok-v-setyah",
@@ -1809,7 +1823,7 @@
     "alt": "Иллюстрация к статье «Сначала создаётся сайт, потом запускается реклама — не наоборот!»",
     "category": "practice",
     "categoryLabel": "Практика",
-    "views": "763",
+    "views": "764",
     "seoTitle": "Почему сайт готовят до запуска рекламы"
   },
   {
@@ -1824,7 +1838,7 @@
     "alt": "Иллюстрация к статье «Надо ли ограничивать стоимость клика в Сетях и на Поиске»",
     "category": "strategy",
     "categoryLabel": "Стратегия",
-    "views": "724"
+    "views": "725"
   },
   {
     "slug": "kakoy-byudzhet-vydelit-na-yandeks-direkt-v-2025-godu",
@@ -1838,7 +1852,7 @@
     "alt": "Иллюстрация к статье «Какой бюджет выделить на Яндекс Директ в 2025 году?»",
     "category": "strategy",
     "categoryLabel": "Стратегия",
-    "views": "695"
+    "views": "696"
   },
   {
     "slug": "keys-dostavka-sushi-i-rollov-v-yandeks-direkt-106",
@@ -1852,7 +1866,7 @@
     "alt": "Результаты рекламы доставки суши и роллов за март 2025 года",
     "category": "case",
     "categoryLabel": "Кейсы",
-    "views": "856"
+    "views": "857"
   },
   {
     "slug": "ne-opuskay-balans-do-0",
@@ -1866,7 +1880,7 @@
     "alt": "Иллюстрация к статье «Не опускай баланс до 0.»",
     "category": "strategy",
     "categoryLabel": "Стратегия",
-    "views": "646"
+    "views": "647"
   },
   {
     "slug": "kak-umenshat-tsenu-lida-za-ozk",
@@ -1880,7 +1894,7 @@
     "alt": "Иллюстрация к статье «Как уменьшать цену лида за ОЗК»",
     "category": "strategy",
     "categoryLabel": "Стратегия",
-    "views": "516"
+    "views": "517"
   },
   {
     "slug": "ne-nado-obnovlyat-strategiyu-esli",
@@ -1894,7 +1908,7 @@
     "alt": "Иллюстрация к статье «Не надо обновлять стратегию, если:»",
     "category": "strategy",
     "categoryLabel": "Стратегия",
-    "views": "482"
+    "views": "483"
   },
   {
     "slug": "kak-chasto-menyat-strategiyu-byudzhet-vnosit-korrektirovki",
@@ -1908,7 +1922,7 @@
     "alt": "Иллюстрация к статье «Как часто менять стратегию/бюджет, вносить корректировки»",
     "category": "strategy",
     "categoryLabel": "Стратегия",
-    "views": "543"
+    "views": "544"
   },
   {
     "slug": "v-ponedelnik-zhiznenno-vazhno-proverit-balans-akkaunta-on-ne-dolzhen-byt",
@@ -1922,7 +1936,7 @@
     "alt": "Иллюстрация к статье «В понедельник жизненно важно проверить баланс аккаунта. Он не должен быть меньше недельного бюджета…»",
     "category": "strategy",
     "categoryLabel": "Стратегия",
-    "views": "544"
+    "views": "545"
   },
   {
     "slug": "za-ozk-banyat",
@@ -1936,7 +1950,7 @@
     "alt": "Иллюстрация к статье «За ОЗК банят»",
     "category": "strategy",
     "categoryLabel": "Стратегия",
-    "views": "536"
+    "views": "537"
   },
   {
     "slug": "kopirovat-zapuschennuyu-rk-luchshe-cherez-veb-interfeys-a-redaktirovat-u",
@@ -1950,7 +1964,7 @@
     "alt": "Иллюстрация к статье «Копировать запущенную рк лучше через веб-интерфейс, а редактировать уже в Коммандере.»",
     "category": "practice",
     "categoryLabel": "Практика",
-    "views": "542",
+    "views": "543",
     "seoTitle": "Как копировать и редактировать кампании Директа"
   },
   {
@@ -1965,7 +1979,7 @@
     "alt": "Иллюстрация к статье «Зачем чистить площадки в рк за ОЗК»",
     "category": "strategy",
     "categoryLabel": "Стратегия",
-    "views": "532"
+    "views": "533"
   },
   {
     "slug": "zachem-vesti-istoriyu-otchety-po-proektam-dlya-sebya",
@@ -1979,7 +1993,7 @@
     "alt": "Иллюстрация к статье «Зачем вести историю/отчёты по проектам для себя»",
     "category": "analytics",
     "categoryLabel": "Аналитика",
-    "views": "503"
+    "views": "504"
   },
   {
     "slug": "kak-iskat-klientov-direktologu-v-2025-godu",
@@ -1993,7 +2007,7 @@
     "alt": "Иллюстрация к статье «Как искать клиентов директологу в 2025 году.»",
     "category": "case",
     "categoryLabel": "Кейсы",
-    "views": "475"
+    "views": "476"
   },
   {
     "slug": "nikogda-ne-zapuskay-rsya-srazu-na-bolshom-byudzhete",
@@ -2007,7 +2021,7 @@
     "alt": "Иллюстрация к статье «Никогда не запускай РСЯ сразу на большом бюджете.»",
     "category": "strategy",
     "categoryLabel": "Стратегия",
-    "views": "458"
+    "views": "459"
   },
   {
     "slug": "ban-za-ozk-oplata-za-konversii-v-2025-godu",
@@ -2021,7 +2035,7 @@
     "alt": "Иллюстрация к статье «Бан за ОЗК (оплата за конверсии) в 2025 году»",
     "category": "strategy",
     "categoryLabel": "Стратегия",
-    "views": "460"
+    "views": "461"
   },
   {
     "slug": "uspeshnost-reklamy-v-yandeks-direkt-v-2025-godu-na-90-zavisit-ot-sayta-i",
@@ -2035,7 +2049,7 @@
     "alt": "Иллюстрация к статье «Успешность рекламы в Яндекс Директ в 2025 году на 90% зависит от сайта и продукта.»",
     "category": "practice",
     "categoryLabel": "Практика",
-    "views": "468",
+    "views": "469",
     "seoTitle": "Каким должен быть сайт для контекстной рекламы"
   },
   {
@@ -2050,7 +2064,7 @@
     "alt": "Иллюстрация к статье «\"Чем проще, тем лучше\".»",
     "category": "practice",
     "categoryLabel": "Практика",
-    "views": "439"
+    "views": "440"
   },
   {
     "slug": "zachem-sobirat-semantiku-esli-est-avtotargeting",
@@ -2064,7 +2078,7 @@
     "alt": "Иллюстрация к статье «Зачем собирать семантику, если есть автотаргетинг?)»",
     "category": "strategy",
     "categoryLabel": "Стратегия",
-    "views": "475"
+    "views": "476"
   },
   {
     "slug": "kakuyu-strategiyu-vybrat-v-yandeks-direkte-v-2025",
@@ -2078,7 +2092,7 @@
     "alt": "Иллюстрация к статье «Какую стратегию выбрать в Яндекс Директе в 2025?»",
     "category": "strategy",
     "categoryLabel": "Стратегия",
-    "views": "608"
+    "views": "609"
   },
   {
     "slug": "osnovnye-kommercheskie-klyuchi-dlya-sbora-semantiki",
@@ -2092,7 +2106,7 @@
     "alt": "Иллюстрация к статье «Основные коммерческие ключи для сбора семантики:»",
     "category": "strategy",
     "categoryLabel": "Стратегия",
-    "views": "780"
+    "views": "781"
   },
   {
     "slug": "esli-u-vas-net-bogatyh-roditeley-svyazey-vy-rodilis-v-za-zho-muho-i-td-t",
@@ -2106,7 +2120,7 @@
     "alt": "Иллюстрация к статье «Если у вас нет богатых родителей, связей, вы родились в за жо мухо и тд, то единственный выход в 2025…»",
     "category": "practice",
     "categoryLabel": "Практика",
-    "views": "518",
+    "views": "519",
     "seoTitle": "Как блог сближает автора и подписчиков"
   },
   {
@@ -2121,7 +2135,7 @@
     "alt": "Иллюстрация к статье «Очередной раз убеждаюсь в золотом правиле Директа: \"работает - не лезь\".»",
     "category": "strategy",
     "categoryLabel": "Стратегия",
-    "views": "435"
+    "views": "436"
   },
   {
     "slug": "master-kampaniy-v-2025-m-godu",
@@ -2135,7 +2149,7 @@
     "alt": "Иллюстрация к статье «Мастер Кампаний в 2025-м году.»",
     "category": "strategy",
     "categoryLabel": "Стратегия",
-    "views": "526"
+    "views": "527"
   },
   {
     "slug": "v-etom-godu-v-direkte-poyavilsya-novyy-vid-reklamnogo-razmescheniya-dina",
@@ -2149,7 +2163,7 @@
     "alt": "Иллюстрация к статье «В этом году в Директе появился новый вид рекламного размещения: \"Динамические места на Поиске\"»",
     "category": "strategy",
     "categoryLabel": "Стратегия",
-    "views": "593",
+    "views": "594",
     "seoTitle": "Динамические места на Поиске в Яндекс Директе"
   },
   {
@@ -2164,7 +2178,7 @@
     "alt": "Иллюстрация к заметке о создании баннеров для РСЯ в Fotor",
     "category": "strategy",
     "categoryLabel": "Стратегия",
-    "views": "737"
+    "views": "738"
   },
   {
     "slug": "keys-mobilnyy-vyezdnoy-shinomontazh",
@@ -2178,7 +2192,7 @@
     "alt": "Иллюстрация к статье «Кейс \"Мобильный/Выездной шиномонтаж\".»",
     "category": "case",
     "categoryLabel": "Кейсы",
-    "views": "596"
+    "views": "597"
   },
   {
     "slug": "stoit-li-obuchat-rk-v-yandeks-direkte-na-tselyah-kolltrekinga",
@@ -2192,7 +2206,7 @@
     "alt": "Иллюстрация к статье «Стоит ли обучать рк в Яндекс Директе на целях коллтрекинга.»",
     "category": "analytics",
     "categoryLabel": "Аналитика",
-    "views": "484",
+    "views": "485",
     "seoTitle": "Когда обучать кампании на целях коллтрекинга"
   },
   {
@@ -2207,6 +2221,6 @@
     "alt": "Иллюстрация к статье «Кейс: Прокат горнолыжного снаряжения в Яндекс Директ»",
     "category": "case",
     "categoryLabel": "Кейсы",
-    "views": "523"
+    "views": "524"
   }
 ]
