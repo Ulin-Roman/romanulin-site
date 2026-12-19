@@ -96,7 +96,19 @@
             <div class="hero-main">
                 <div class="hero-visual">
                     <div class="hero-person">
-                        <img class="hero-seasonal-portrait" src="../img/optimized/hero-hz1a8348-cutout.png.webp" data-regular-src="../img/optimized/hero-hz1a8348-cutout.png.webp" data-holiday-src="../img/hero-new-year-cutout.svg?v=882c12a85ccc" width="1024" height="1536" fetchpriority="high" decoding="async" alt="Роман Улин">
+                        <img class="hero-seasonal-portrait" src="../img/optimized/hero-hz1a8348-cutout.png.webp" data-regular-src="../img/optimized/hero-hz1a8348-cutout.png.webp" data-holiday-src="../img/hero-new-year-cutout.svg?v=882c12a85ccc" width="1024" height="1536" loading="lazy" fetchpriority="high" decoding="async" alt="Роман Улин">
+                        <script>
+                            // Skip the speculative download of the regular portrait in winter.
+                            ((portrait) => {
+                                if (window.holidaySeason?.active) {
+                                    portrait.classList.add('hero-holiday-portrait');
+                                    portrait.width = 832;
+                                    portrait.height = 1248;
+                                    portrait.src = portrait.dataset.holidaySrc;
+                                }
+                                portrait.loading = 'eager';
+                            })(document.currentScript.previousElementSibling);
+                        </script>
                     </div>
                     <div class="photo-snow" aria-hidden="true"></div>
                 </div>
