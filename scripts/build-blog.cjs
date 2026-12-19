@@ -16,10 +16,8 @@ const normalizeDescription = value => String(value)
 const seoTitle = value => {
     const suffix = ' — Роман Улин';
     const title = String(value).trim();
-    if (title.length + suffix.length <= 70) return title + suffix;
-    const available = 69 - suffix.length;
-    const shortened = title.slice(0, available).replace(/\s+\S*$/, '').replace(/[\s.,;:!?–—-]+$/, '');
-    return `${shortened || title.slice(0, available)}…${suffix}`;
+    // Keep words and quotes intact. Editors can supply a shorter seoTitle in articles.json.
+    return title.length + suffix.length <= 70 ? title + suffix : title;
 };
 const imageMime = value => value.toLowerCase().endsWith('.webp') ? 'image/webp' : value.toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg';
 const previewData = article => {
@@ -115,7 +113,7 @@ outputs.set(dataFile, JSON.stringify(articles, null, 2) + '\n');
 // Keep search-engine URLs in sync with additions and removals in the catalog.
 const latest = articles[0].published;
 // Dates of substantive page updates, not the daily view-counter refresh.
-const homepageUpdated = '2026-11-15';
+const homepageUpdated = '2026-12-19';
 const websitePageUpdated = '2026-11-16';
 const staticSitemapUrls = [
     { url: 'https://romanulin.ru/', lastmod: latest > homepageUpdated ? latest : homepageUpdated },
@@ -222,7 +220,7 @@ for (const a of articles) {
             schema.author['@id'] = 'https://romanulin.ru/#person';
         }
         schema.publisher = { '@type': 'Person', '@id': 'https://romanulin.ru/#person', name: 'Роман Улин', url: 'https://romanulin.ru/' };
-        schema.isPartOf = { '@type': 'Blog', '@id': 'https://romanulin.ru/blog/#blog', url: 'https://romanulin.ru/blog/', name: 'Блог Романа Улина' };
+        schema.isPartOf = { '@type': 'CollectionPage', '@id': 'https://romanulin.ru/blog/#blog', url: 'https://romanulin.ru/blog/', name: 'Блог Романа Улина' };
         return '<script type="application/ld+json">' + JSON.stringify(schema).replace(/</g, '\\u003c') + '</script>';
     });
     const breadcrumb = {
@@ -240,12 +238,18 @@ for (const a of articles) {
     html = html.replace(/(<figure class="article-hero-image[^"]*">)(<img\b[^>]*>)/, (all, figure, image) => {
         let optimized = setTagAttribute(setTagAttribute(setTagAttribute(image, 'alt', a.alt), 'loading', 'eager'), 'fetchpriority', 'high');
         optimized = setTagAttribute(optimized, 'data-full-src', `../../${a.image}`);
-        const preview = previewData(a);
-        if (preview) {
-            optimized = setTagAttribute(optimized, 'src', `../../${preview.file}`);
-            optimized = setTagAttribute(optimized, 'width', preview.width);
-            optimized = setTagAttribute(optimized, 'height', preview.height);
-            optimized = optimized.replace(/\s(?:srcset|sizes)="[^"]*"/gi, '');
+        // Reuse existing card images on small screens. Keep the original in the lightbox.
+        const cover = previewData(a) || { file: a.image, width: a.width, height: a.height };
+        const small = cardData(a);
+        optimized = optimized.replace(/\s(?:srcset|sizes)="[^"]*"/gi, '');
+        optimized = setTagAttribute(optimized, 'src', '../../' + cover.file);
+        optimized = setTagAttribute(optimized, 'width', cover.width);
+        optimized = setTagAttribute(optimized, 'height', cover.height);
+        if (small && small.width < cover.width && small.file !== cover.file) {
+            optimized = setTagAttribute(optimized, 'srcset',
+                '../../' + small.file + ' ' + small.width + 'w, ../../' + cover.file + ' ' + cover.width + 'w');
+            optimized = setTagAttribute(optimized, 'sizes',
+                '(max-width: 680px) calc(100vw - 68px), (max-width: 900px) calc(100vw - 96px), 758px');
         }
         return figure + optimized;
     });
@@ -253,7 +257,7 @@ for (const a of articles) {
 }
 const related = articles.map(a => {
     const thumbnail = `img/blog/thumbnails/${path.posix.basename(a.image)}.webp`;
-    const image = fs.existsSync(path.join(root, thumbnail)) ? versionImage(thumbnail) : (previewData(a)?.file || a.image);
+    const image = fs.existsSync(path.join(root, thumbnail)) ? versionImage(thumbnail) : (cardData(a)?.file || a.image);
     return { slug: a.slug, title: escape(a.title), date: escape(a.date), image: path.posix.relative('img/blog', image), views: a.views };
 });
 outputs.set('js/article.js', site.replace(catalogPattern, () => 'const articleCatalog = ' + JSON.stringify(related).replace(/</g, '\\u003c') + ';'));
