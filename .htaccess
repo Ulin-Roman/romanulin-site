@@ -1,5 +1,9 @@
 # Redirect public aliases directly to the canonical HTTPS address.
 RewriteEngine On
+
+# Legacy article URL reported by Search Console. Preserve the query string.
+RewriteRule ^blog/kak-klonirovat-tmk(?:/index\.html|/)?$ https://romanulin.ru/blog/klonirovanie-tmk-yandex-direct/ [R=301,L]
+
 RewriteCond %{THE_REQUEST} "\s/+reklama/(?:index\.html)?(?:[?\s])" [NC]
 RewriteRule ^reklama/(?:index\.html)?$ https://romanulin.ru/reklama [R=301,L]
 
