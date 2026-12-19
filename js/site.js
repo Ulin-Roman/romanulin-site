@@ -174,13 +174,15 @@ const syncHeroBenefitsPosition = () => {
 
     if (mobileHeroLayout.matches) {
         heroCopy.insertBefore(heroBenefits, heroConsultButton);
-    } else {
+    } else if (heroMain.nextElementSibling !== heroBenefits) {
         heroMain.insertAdjacentElement('afterend', heroBenefits);
     }
 };
 
-syncHeroBenefitsPosition();
-mobileHeroLayout.addEventListener('change', syncHeroBenefitsPosition);
+if (heroBenefits) {
+    syncHeroBenefitsPosition();
+    mobileHeroLayout.addEventListener('change', syncHeroBenefitsPosition);
+}
 
 function initializeSnow(snowLayer) {
     if (snowLayer.childElementCount) return;
@@ -225,8 +227,10 @@ const syncSeasonalPortrait = () => {
         image.height = active ? 1248 : 1536;
     });
 };
-syncSeasonalPortrait();
-window.addEventListener('holidayseasonchange', syncSeasonalPortrait);
+if (document.querySelector('.hero-seasonal-portrait')) {
+    syncSeasonalPortrait();
+    window.addEventListener('holidayseasonchange', syncSeasonalPortrait);
+}
 
 // Repeating holiday artwork: https://atuin.ru/blog/girlyanda-dlya-shapki-sajta/
 (() => {
@@ -373,8 +377,9 @@ if (menuToggle && siteNav) {
     const headerRow = menuToggle.closest('.header-row');
     const messengers = headerRow?.querySelector('.header-messengers');
     const maxLink = messengers?.querySelector('a[href*="max.ru/"]');
+    const compactHeader = window.matchMedia('(max-width: 900px)');
     const syncMenuWidth = () => {
-        if (!headerRow || !maxLink || window.innerWidth > 900) return;
+        if (!headerRow || !maxLink || !compactHeader.matches) return;
         // The panel's right edge is the header's padding edge; its left
         // edge follows MAX, including when the header layout changes.
         const width = headerRow.getBoundingClientRect().left + headerRow.clientLeft
@@ -385,8 +390,10 @@ if (menuToggle && siteNav) {
         const menuSizeObserver = new ResizeObserver(syncMenuWidth);
         menuSizeObserver.observe(headerRow);
         menuSizeObserver.observe(messengers);
+    } else {
+        window.addEventListener('resize', syncMenuWidth);
+        window.requestAnimationFrame(syncMenuWidth);
     }
-    syncMenuWidth();
     const closeMenu = () => {
         siteNav.classList.remove('open');
         menuToggle.setAttribute('aria-expanded', 'false');
@@ -425,9 +432,8 @@ if (menuToggle && siteNav) {
         if (event.key === 'Escape') closeMenu();
     });
 
-    window.addEventListener('resize', () => {
-        syncMenuWidth();
-        if (window.innerWidth > 900) closeMenu();
+    compactHeader.addEventListener('change', () => {
+        if (!compactHeader.matches) closeMenu();
     });
 }
 
@@ -550,49 +556,6 @@ if (caseModal && caseCards.length) {
 const serviceItems = document.querySelectorAll('.services-list li');
 const mobileServicesLayout = window.matchMedia('(max-width: 680px)');
 
-// Exact totals from the source reports. They cannot be reliably reconstructed
-// from the rounded spend and cost-per-lead values shown on the cards.
-const caseLeadsByReport = new Map([
-    ['img/1.png', 602],
-    ['img/2.png', 662],
-    ['img/3.png', 211],
-    ['img/4.png', 446],
-    ['img/5.png', 552],
-    ['img/6.png', 314],
-    ['img/7.png', 321],
-    ['img/9.png', 233],
-    ['img/11.png', 119],
-    ['img/12.png', 52],
-    ['img/13.png', 128],
-    ['img/14.png', 125],
-    ['img/15.png', 1253],
-    ['img/16.png', 50],
-    ['img/18.png', 3796],
-    ['img/19.png', 241],
-]);
-
-document.querySelectorAll('.case-footer').forEach((footer) => {
-    const spendText = footer.querySelector('.case-spend strong')?.textContent || '';
-    const leadPriceText = footer.querySelector('.case-lead-price strong')?.textContent || '';
-    const spend = Number(spendText.replace(/\D/g, ''));
-    const leadPrice = Number(leadPriceText.replace(/\D/g, ''));
-    const priceMetric = footer.querySelector('.case-lead-price');
-    const reportPath = footer.closest('.case-card')?.querySelector('.case-media-link')?.getAttribute('href');
-    const verifiedLeads = caseLeadsByReport.get(reportPath);
-
-    if (!spend || !leadPrice || !priceMetric || footer.querySelector('.case-leads')) return;
-
-    const leadsMetric = document.createElement('div');
-    const leadsLabel = document.createElement('span');
-    const leadsValue = document.createElement('strong');
-
-    leadsMetric.className = 'case-metric case-leads';
-    leadsLabel.textContent = 'Лиды';
-    leadsValue.textContent = (verifiedLeads ?? Math.round(spend / leadPrice)).toLocaleString('ru-RU');
-    leadsMetric.append(leadsLabel, leadsValue);
-    priceMetric.before(leadsMetric);
-});
-
 if (serviceItems.length) {
     const serviceToggles = new Map();
     serviceItems.forEach((item, index) => {
@@ -699,9 +662,10 @@ document.querySelectorAll('[data-blog-carousel]').forEach((carousel) => {
 
     const updateControls = () => {
         const maxScroll = track.scrollWidth - track.clientWidth;
-        previousButton.disabled = track.scrollLeft <= 2;
-        nextButton.disabled = track.scrollLeft >= maxScroll - 2;
+        const left = track.scrollLeft;
         const label = `${activeCardIndex() + 1} / ${cards.length}`;
+        previousButton.disabled = left <= 2;
+        nextButton.disabled = left >= maxScroll - 2;
         if (counter && counter.textContent !== label) counter.textContent = label;
     };
 
@@ -722,8 +686,14 @@ document.querySelectorAll('[data-blog-carousel]').forEach((carousel) => {
     previousButton.addEventListener('click', () => moveCarousel(-1));
     nextButton.addEventListener('click', () => moveCarousel(1));
     track.addEventListener('scroll', scheduleControlsUpdate, { passive: true });
-    window.addEventListener('resize', scheduleControlsUpdate);
-    updateControls();
+    if ('ResizeObserver' in window) {
+        const observer = new ResizeObserver(updateControls);
+        observer.observe(track);
+        observer.observe(cards[0]);
+    } else {
+        window.addEventListener('resize', scheduleControlsUpdate);
+        scheduleControlsUpdate();
+    }
 });
 
 if (scrollTopButton) {
