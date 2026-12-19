@@ -96,19 +96,7 @@
             <div class="hero-main">
                 <div class="hero-visual">
                     <div class="hero-person">
-                        <img class="hero-seasonal-portrait" src="../img/optimized/hero-hz1a8348-cutout.png.webp" data-regular-src="../img/optimized/hero-hz1a8348-cutout.png.webp" data-holiday-src="../img/hero-new-year-cutout.svg?v=882c12a85ccc" width="1024" height="1536" loading="lazy" fetchpriority="high" decoding="async" alt="Роман Улин">
-                        <script>
-                            // Skip the speculative download of the regular portrait in winter.
-                            ((portrait) => {
-                                if (window.holidaySeason?.active) {
-                                    portrait.classList.add('hero-holiday-portrait');
-                                    portrait.width = 832;
-                                    portrait.height = 1248;
-                                    portrait.src = portrait.dataset.holidaySrc;
-                                }
-                                portrait.loading = 'eager';
-                            })(document.currentScript.previousElementSibling);
-                        </script>
+                        <img class="hero-seasonal-portrait hero-holiday-portrait" src="../img/hero-new-year-cutout.svg?v=882c12a85ccc" data-regular-src="../img/optimized/hero-hz1a8348-cutout.png.webp" data-holiday-src="../img/hero-new-year-cutout.svg?v=882c12a85ccc" width="832" height="1248" fetchpriority="high" decoding="async" alt="Роман Улин">
                     </div>
                     <div class="photo-snow" aria-hidden="true"></div>
                 </div>
@@ -125,6 +113,13 @@
                 <div class="hero-benefit"><span class="hero-benefit-icon" aria-hidden="true">✓</span><p><strong>Без посредников</strong><span>делаю сам с помощью ИИ</span></p></div>
                 <div class="hero-benefit"><span class="hero-benefit-icon" aria-hidden="true">»</span><p><strong>SEO в подарок</strong><span>для Яндекса и Google</span></p></div>
             </div>
+            <script id="hero-mobile-layout">
+            if (matchMedia("(max-width: 680px)").matches) {
+                const benefits = document.currentScript.previousElementSibling;
+                const button = benefits.parentElement.querySelector(".hero-copy .hero-consult-button");
+                if (button && benefits.classList.contains("hero-benefits")) button.before(benefits);
+            }
+            </script>
         </div>
     </section>
 
