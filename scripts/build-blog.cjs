@@ -149,9 +149,41 @@ function replaceCards(html, className, items, isPreview, rootPrefix) {
         return markup.replace('loading="lazy"', position === 0 ? 'loading="eager" fetchpriority="high"' : 'loading="eager"');
     }).join('\n') + '\n');
 }
-const recent = articles.slice(0, 3);
-outputs.set('index.html', replaceCards(home, 'blog-track', recent, true, ''));
-outputs.set(websitePage, replaceCards(read(websitePage), 'blog-track', recent, true, '../'));
+// The scheduled Moscow build exposes the correct LCP URL to the HTML preload scanner.
+// site.js still follows calendar changes in pages that are already open.
+const calendar = path.join(root, 'js/season.js');
+const holiday = fs.existsSync(calendar) ? require(calendar).getSeasonState().active : null;
+function renderLanding(html, prefix) {
+    html = replaceCards(html, 'blog-track', articles.slice(0, 3), true, prefix);
+    if (holiday === null) return html;
+    html = html.replace(/<img class="hero-seasonal-portrait[^"]*"[^>]*>/, tag => {
+        const source = attr(tag, holiday ? 'data-holiday-src' : 'data-regular-src');
+        if (!source) throw new Error('Missing seasonal portrait');
+        tag = setTagAttribute(tag, 'class', 'hero-seasonal-portrait' + (holiday ? ' hero-holiday-portrait' : ''));
+        tag = setTagAttribute(tag, 'width', holiday ? 832 : 1024);
+        tag = setTagAttribute(tag, 'height', holiday ? 1248 : 1536);
+        return setTagAttribute(tag, 'src', source).replace(/ loading="lazy"/, '');
+    });
+    // Replace the former client-only image selection on existing landing pages.
+    html = html.replace(/\s*<script>\s*\/\/ Skip the speculative download[^<]*<\/script>/, '');
+    // Place mobile benefits before the first paint, without waiting for the footer script.
+    if (!html.includes('id="hero-mobile-layout"')) {
+        const layout = [
+            '<script id="hero-mobile-layout">',
+            '            if (matchMedia("(max-width: 680px)").matches) {',
+            '                const benefits = document.currentScript.previousElementSibling;',
+            '                const button = benefits.parentElement.querySelector(".hero-copy .hero-consult-button");',
+            '                if (button && benefits.classList.contains("hero-benefits")) button.before(benefits);',
+            '            }',
+            '            </script>'
+        ].join('\n');
+        html = html.replace(/(<div class="hero-benefits"[\s\S]*?\n            <\/div>)(?=\s*<\/div>\s*<\/section>)/,
+            (_, block) => block + '\n            ' + layout);
+    }
+    return html;
+}
+outputs.set('index.html', renderLanding(home, ''));
+outputs.set(websitePage, renderLanding(read(websitePage), '../'));
 let newIndex = replaceCards(index, 'blog-index-grid', articles, false, '../');
 // Keep critical blog-index geometry with the HTML, including during asset deployment.
 const blogIndexTabletStyles = `<style id="blog-index-tablet-layout">
