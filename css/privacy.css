@@ -32,9 +32,31 @@
 .privacy-content p { line-height: 1.7; }
 @media (max-width: 680px) {
     .cookie-notice:not([hidden]) ~ .scroll-top { opacity: 0; visibility: hidden; pointer-events: none; }
-    .cookie-notice { display: block; padding: 12px 14px; }
-    .cookie-actions { justify-content: flex-end; margin-top: 10px; }
-    .cookie-actions button { min-height: 40px; }
+    .cookie-notice {
+        left: max(10px, env(safe-area-inset-left));
+        right: max(10px, env(safe-area-inset-right));
+        bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+        max-width: none;
+        padding: 9px 10px;
+        gap: 9px;
+        font-size: 13px;
+        line-height: 1.35;
+    }
+    .cookie-actions { flex: 0 0 auto; max-width: 35%; }
+    .cookie-actions button { min-height: 44px; padding: 6px 10px; overflow-wrap: anywhere; }
+    /* Keep the first contact link above the fixed notice on both landing pages. */
+    .cookie-notice:not([hidden]) ~ main .hero-copy {
+        --notice-space: 112px;
+        padding-top: clamp(0px, calc(100svh - 560px - var(--notice-space)), 226px);
+        padding-bottom: calc(18px + var(--notice-space));
+    }
+    .cookie-notice:not([hidden]) ~ main .hero-copy .hero-consult-button { scroll-margin-bottom: var(--notice-space); }
     .legal-footer { grid-template-columns: 1fr; gap: 12px; }
     .legal-footer .footer-copyright { grid-column: 1; width: 100%; margin-top: 8px; }
+}
+@media (max-width: 359px) {
+    .cookie-notice:not([hidden]) ~ main .hero-copy { --notice-space: 133px; }
+}
+@media (min-width: 450px) and (max-width: 680px) {
+    .cookie-notice:not([hidden]) ~ main .hero-copy { --notice-space: 94px; }
 }
