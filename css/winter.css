@@ -374,11 +374,15 @@ p { margin-bottom: 1rem; }
     --garland-frame-height: 62px;
     position: absolute; z-index: 2; top: calc(100% - 6px); left: 0; right: 0;
     height: var(--garland-frame-height); overflow: hidden; pointer-events: none;
-    background: url("../img/holiday-garland.png") repeat-x 0 0 / auto calc(var(--garland-frame-height) * 3);
+}
+.header-garland::before {
+    content: ""; display: block; height: 300%;
+    background: url("../img/holiday-garland.png") repeat-x 0 0 / auto 100%;
     animation: garland-frames 1.5s steps(3, end) infinite;
 }
-@keyframes garland-frames { to { background-position: 0 calc(var(--garland-frame-height) * -3); } }
-.is-garland-off .header-garland { animation: none; background-position: 0 0; filter: grayscale(1) brightness(.2); opacity: .6; }
+@keyframes garland-frames { to { transform: translateY(-100%); } }
+.is-garland-off .header-garland::before { animation: none; }
+.is-garland-off .header-garland { filter: grayscale(1) brightness(.2); opacity: .6; }
 .header-garland-switch {
     position: absolute; z-index: 3; top: calc(100% + 44px); right: 16px; width: 44px; height: 44px;
     display: block; padding: 0; background: transparent; border: 0; border-radius: 10px;
@@ -425,7 +429,7 @@ p { margin-bottom: 1rem; }
     .header-garland-switch { top: calc(100% + 30px); right: 8px; --garland-cord-top: -32px; --garland-cord-length: 52px; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .header-garland { animation: none; background-position: 0 0; }
+    .header-garland::before { animation: none; }
     .header-garland-switch::before, .header-garland-switch > svg { transition: none; }
 }
 
