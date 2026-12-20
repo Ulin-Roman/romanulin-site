@@ -1,0 +1,36 @@
+name: Check article links and responsive covers
+on:
+  push:
+    branches: [blog-search-2026-12-20]
+    paths:
+      - '.github/workflows/archive-check.yml'
+      - 'scripts/build-blog.cjs'
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Create responsive covers from originals
+        run: |
+          npm install --no-save --package-lock=false --no-audit --no-fund --ignore-scripts sharp@0.34.5
+          node scripts/optimize-images.cjs
+      - name: Build and verify links and metadata
+        run: |
+          npm run build
+          npm run check
+          npm test
+      - name: Keep only new cover sizes on the review branch
+        run: |
+          git add -- ':(glob)img/blog/medium/*.webp'
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -q -m 'Add responsive blog covers generated from the original photos'
+            git push origin HEAD:blog-search-2026-12-20
+          fi
