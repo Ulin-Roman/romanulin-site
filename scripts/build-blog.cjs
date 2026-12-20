@@ -115,30 +115,112 @@ const latest = articles[0].published;
 // Dates of substantive page updates, not the daily view-counter refresh.
 const homepageUpdated = '2026-12-20';
 const websitePageUpdated = '2026-12-20';
+// Keep links bound to canonical slugs when new posts change the catalog order.
+const articleBySlug = new Map(articles.map(a => [a.slug, a]));
+const modified = a => a.guide?.updated || a.published;
+function addGuide(html, a) {
+    const guide = a.guide;
+    html = html.replace(/<!-- reading-guide:start -->[\s\S]*?<!-- reading-guide:end -->/g, '');
+    if (!guide) return html;
+    if (!guide.tip || !/^\d{4}-\d{2}-\d{2}$/.test(guide.updated) || guide.updated < a.published ||
+        !Array.isArray(guide.related) || new Set(guide.related).size !== guide.related.length || guide.related.length < 2) {
+        throw new Error('Invalid guide: ' + a.slug);
+    }
+    const links = guide.related.map(slug => {
+        const target = articleBySlug.get(slug);
+        if (!target || target === a) throw new Error('Invalid link in ' + a.slug + ': ' + slug);
+        return '<li><a href="../' + slug + '/">' + escape(target.seoTitle || target.title) + '</a></li>';
+    });
+    if (guide.caseStudy) links.push('<li><a href="../../sozdanie-saitov/avtokai/">Как устроена оценка машины по фото на сайте «АвтоКая»</a></li>');
+    if (guide.webDesign) links.push('<li><a href="../../sozdanie-saitov/">Создание сайтов под рекламу и примеры работ</a></li>');
+    const section = '<!-- reading-guide:start --><section class="reading-guide"><h2>На практике</h2><p>' +
+        escape(guide.tip) + '</p><strong>Ещё по теме</strong><ul>' + links.join('') + '</ul></section><!-- reading-guide:end -->';
+    const open = requireMatch(html, /<div class="article-body">/, a.slug + ' body');
+    const start = open.index + open[0].length;
+    let depth = 1;
+    for (const tag of html.slice(start).matchAll(/<\/?div\b[^>]*>/gi)) {
+        depth += tag[0][1] === '/' ? -1 : 1;
+        if (depth === 0) {
+            const end = start + tag.index;
+            return html.slice(0, end) + section + html.slice(end);
+        }
+    }
+    throw new Error('Unclosed article body: ' + a.slug);
+}
 const staticSitemapUrls = [
     { url: 'https://romanulin.ru/', lastmod: latest > homepageUpdated ? latest : homepageUpdated },
-    { url: 'https://romanulin.ru/blog/', lastmod: latest },
+    { url: 'https://romanulin.ru/blog/', lastmod: latest > '2026-12-20' ? latest : '2026-12-20' },
     { url: 'https://romanulin.ru/privacy/', lastmod: '2026-09-07' },
     { url: 'https://romanulin.ru/reklama', lastmod: '2026-11-15' },
     { url: 'https://romanulin.ru/sozdanie-saitov/', lastmod: latest > websitePageUpdated ? latest : websitePageUpdated },
-    { url: 'https://romanulin.ru/sozdanie-saitov/avtokai/', lastmod: '2026-11-08' }
+    { url: 'https://romanulin.ru/sozdanie-saitov/avtokai/', lastmod: '2026-12-20' }
 ];
 const sitemapEntry = ({ url, lastmod, image }) => `  <url><loc>${escape(url)}</loc><lastmod>${lastmod}</lastmod>${image ? `<image:image><image:loc>${escape(image)}</image:loc></image:image>` : ''}</url>`;
 const sitemapEntries = [
     ...staticSitemapUrls.map(sitemapEntry),
     ...articles.map(a => sitemapEntry({
         url: `https://romanulin.ru/blog/${a.slug}/`,
-        lastmod: a.published,
+        lastmod: modified(a),
         image: `https://romanulin.ru/${previewData(a)?.file || a.image}`
     }))
 ];
 outputs.set('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' + sitemapEntries.join('\n') + '\n</urlset>\n');
 const arrow = '<span class="blog-link-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14m-4-3 4 3-4 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+// The tallest contained illustrations use only part of the 2:1 frame.
+// Never apply the reduced width to cover crops. New images default to the full tile.
+const narrowCovers = new Set([
+  "img/blog/korrektirovki-po-ploshchadkam-yandex-direct.jpg",
+  "img/blog/keys-ukladka-plitki-yandex-direct-9359f966.png",
+  "img/blog/yandex-pay.png",
+  "img/blog/rasshirenie-dlya-direktologa.jpg",
+  "img/blog/klonirovanie-tmk-yandex-direct.png",
+  "img/blog/yandex-direct-osnovnye-funktsii-vosstanovleny.jpg",
+  "img/blog/yandex-ubral-stranitsy-kataloga-iz-epk.jpg",
+  "img/blog/sayt-za-2-chasa-s-gpt.png",
+  "img/blog/yandex-ads-highlighter.jpg",
+  "img/blog/adaptatsiya-byudzheta-yandex-direct.jpg",
+  "img/blog/telegram-245.png",
+  "img/blog/telegram-239.jpg",
+  "img/blog/telegram-2025-233.jpg",
+  "img/blog/telegram-2025-229.png",
+  "img/blog/telegram-2025-213.png",
+  "img/blog/telegram-2025-212.jpg",
+  "img/blog/telegram-2025-207.png",
+  "img/blog/telegram-2025-203.png",
+  "img/blog/telegram-2025-202.jpg",
+  "img/blog/telegram-2025-198.png",
+  "img/blog/telegram-2025-197.jpg",
+  "img/blog/telegram-2025-196.png",
+  "img/blog/telegram-2025-178.jpg",
+  "img/blog/telegram-2025-173.png",
+  "img/blog/telegram-2025-172.png",
+  "img/blog/telegram-2025-151.jpg",
+  "img/blog/telegram-2025-137.png",
+  "img/blog/telegram-2025-129.jpg",
+  "img/blog/telegram-2025-120.jpg",
+  "img/blog/telegram-2025-113.jpg",
+  "img/blog/telegram-2025-99.jpg",
+  "img/telegram-channel-avatar.jpg",
+  "img/blog/telegram-2025-69.jpg"
+]);
+function archiveSources(a, image, prefix) {
+    const choices = [];
+    for (const [dir, width] of [['thumbnails', 240], ['medium', 384]]) {
+        if (width >= image.width) continue;
+        const file = 'img/blog/' + dir + '/' + path.posix.basename(a.image) + '.webp';
+        if (fs.existsSync(path.join(root, file))) choices.push(prefix + versionImage(file) + ' ' + width + 'w');
+    }
+    if (!choices.length) return '';
+    choices.push(prefix + image.file + ' ' + image.width + 'w');
+    const wide = narrowCovers.has(a.image) ? Math.ceil(172 * a.width / a.height) : 372;
+    const sizes = '(min-width: 1164px) ' + wide + 'px, (min-width: 782px) calc(50vw - 56px), (min-width: 681px) calc(100vw - 80px), calc(100vw - 50px)';
+    return ' srcset="' + escape(choices.join(', ')) + '" sizes="' + sizes + '"';
+}
 function card(a, isPreview, rootPrefix) {
     const href = `${isPreview ? `${rootPrefix}blog/` : ''}${a.slug}/`;
     const heading = isPreview ? 'h3' : 'h2';
     const image = cardData(a) || { file: a.image, width: a.width, height: a.height };
-    return `<article class="blog-card"><a class="blog-card-image blog-card-image--document" href="${href}"><img src="${rootPrefix}${escape(image.file)}" width="${image.width}" height="${image.height}" alt="${escape(a.alt)}" loading="lazy" decoding="async"></a><div class="blog-card-copy"><div class="blog-card-meta"><span class="blog-card-category blog-card-category--${a.category}">${escape(a.categoryLabel)}</span><time datetime="${a.published}">${escape(a.date)}</time></div><${heading}><a href="${href}">${escape(a.title)}</a></${heading}><p>${escape(a.description)}</p><a class="blog-card-link" href="${href}">Читать статью ${arrow}</a></div></article>`;
+    return `<article class="blog-card"><a class="blog-card-image blog-card-image--document" href="${href}"><img src="${rootPrefix}${escape(image.file)}" width="${image.width}" height="${image.height}" alt="${escape(a.alt)}"${isPreview ? '' : archiveSources(a, image, rootPrefix)} loading="lazy" decoding="async"></a><div class="blog-card-copy"><div class="blog-card-meta"><span class="blog-card-category blog-card-category--${a.category}">${escape(a.categoryLabel)}</span><time datetime="${a.published}">${escape(a.date)}</time></div><${heading}><a href="${href}">${escape(a.title)}</a></${heading}><p>${escape(a.description)}</p><a class="blog-card-link" href="${href}">Читать статью ${arrow}</a></div></article>`;
 }
 function replaceCards(html, className, items, isPreview, rootPrefix) {
     const pattern = new RegExp('(<div class="' + className + '">)\\s*(?:<article class="blog-card">[\\s\\S]*?<\\/article>\\s*)+');
@@ -198,6 +280,38 @@ function renderLanding(html, prefix) {
 outputs.set('index.html', renderLanding(home, ''));
 outputs.set(websitePage, renderLanding(read(websitePage), '../'));
 let newIndex = replaceCards(index, 'blog-index-grid', articles, false, '../');
+// Direct paths to frequently asked questions for readers arriving at the archive.
+const starters = [
+  [
+    "strategiya-na-poiske-v-2026",
+    "Стратегия"
+  ],
+  [
+    "reklamnyy-byudzhet-yandex-direct-2026",
+    "Бюджет"
+  ],
+  [
+    "analiz-poiska-i-rsya",
+    "Поиск и РСЯ"
+  ],
+  [
+    "kogda-nuzhen-kolltreking",
+    "Коллтрекинг"
+  ],
+  [
+    "samyy-vazhnyy-blok-sayta-pervyy",
+    "Первый экран"
+  ],
+  [
+    "kak-reklamirovat-internet-magazin-v-yandeks-direkt",
+    "Интернет-магазин"
+  ]
+];
+const shortcuts = '<nav class="blog-start" aria-label="С чего начать">' + starters
+    .filter(([slug]) => articleBySlug.has(slug))
+    .map(([slug, label]) => '<a href="' + slug + '/">' + escape(label) + '</a>').join('') + '</nav>';
+newIndex = newIndex.replace(/<nav class="blog-start"[^>]*>[\s\S]*?<\/nav>\s*/, '')
+    .replace('<div class="blog-index-grid">', () => shortcuts + '\n            <div class="blog-index-grid">');
 // Keep critical blog-index geometry with the HTML, including during asset deployment.
 const blogIndexTabletStyles = `<style id="blog-index-tablet-layout">
 @media (width > 680px) and (max-width: 900px) {
@@ -246,7 +360,7 @@ for (const a of articles) {
     html = upsertMeta(html, 'property', 'og:image:type', imageMime(socialImagePath));
     html = upsertMeta(html, 'property', 'og:image:alt', a.alt);
     html = upsertMeta(html, 'property', 'article:published_time', a.published);
-    html = upsertMeta(html, 'property', 'article:modified_time', a.published);
+    html = upsertMeta(html, 'property', 'article:modified_time', modified(a));
     html = upsertMeta(html, 'property', 'article:author', 'https://romanulin.ru/#person');
     html = upsertMeta(html, 'name', 'twitter:title', a.title);
     html = upsertMeta(html, 'name', 'twitter:description', a.description);
@@ -258,6 +372,7 @@ for (const a of articles) {
         if (schema['@type'] !== 'BlogPosting') return all;
         schema['@id'] = `${canonical}#article`;
         schema.headline = a.title;
+        schema.dateModified = modified(a);
         schema.description = a.description;
         schema.mainEntityOfPage = canonical;
         schema.image = { '@type': 'ImageObject', url: `https://romanulin.ru/${socialImagePath}`, width: socialWidth, height: socialHeight };
@@ -298,7 +413,7 @@ for (const a of articles) {
         }
         return figure + optimized;
     });
-    outputs.set(file, html);
+    outputs.set(file, addGuide(html, a));
 }
 const related = articles.map(a => {
     const thumbnail = `img/blog/thumbnails/${path.posix.basename(a.image)}.webp`;
