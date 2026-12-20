@@ -4,6 +4,11 @@ RewriteEngine On
 # Legacy favicon requests from crawlers and older bookmarks.
 RewriteRule ^(?:favicon\.ico|img/favicon\.png)$ https://romanulin.ru/img/roman-ulin-logo.svg [R=301,L]
 
+# Preserve previous public image links when superseded copies are retired.
+RewriteRule ^img/max-app-icon\.png$ https://romanulin.ru/img/max-app-icon-132-3084c925.webp [R=301,L]
+RewriteRule ^img/blog/keys-ukladka-plitki-yandex-direct(?:-c0e3f5f7|-efac6b8c)?\.png$ https://romanulin.ru/img/blog/keys-ukladka-plitki-yandex-direct-9359f966.png [R=301,L]
+RewriteRule ^img/blog/previews/keys-ukladka-plitki-yandex-direct(?:-c0e3f5f7|-efac6b8c)?\.png\.webp$ https://romanulin.ru/img/blog/previews/keys-ukladka-plitki-yandex-direct-9359f966.png.webp [R=301,L]
+
 # Legacy article URL reported by Search Console. Preserve the query string.
 RewriteRule ^blog/kak-klonirovat-tmk(?:/index\.html|/)?$ https://romanulin.ru/blog/klonirovanie-tmk-yandex-direct/ [R=301,L]
 
