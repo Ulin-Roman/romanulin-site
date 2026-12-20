@@ -23,11 +23,30 @@ try {
         if (fs.existsSync(path.join(root, preview))) write(preview, 'fixture');
         const thumbnail = 'img/blog/thumbnails/' + path.basename(a.image) + '.webp';
         if (fs.existsSync(path.join(root, thumbnail))) write(thumbnail, fs.readFileSync(path.join(root, thumbnail)));
+        const medium = 'img/blog/medium/' + path.basename(a.image) + '.webp';
+        if (fs.existsSync(path.join(root, medium))) write(medium, fs.readFileSync(path.join(root, medium)));
         const card = 'img/blog/cards/' + path.basename(a.image) + '.webp';
         if (fs.existsSync(path.join(root, card))) write(card, fs.readFileSync(path.join(root, card)));
     }
     const run = (...args) => execFileSync(process.execPath, ['scripts/build-blog.cjs', ...args], { cwd: temp, encoding: 'utf8', stdio: 'pipe' });
     run('--check');
+    const archive = fs.readFileSync(path.join(temp, 'blog/index.html'), 'utf8');
+    const guided = articles.filter(a => a.guide);
+    for (const article of guided) {
+        const html = fs.readFileSync(path.join(temp, 'blog', article.slug, 'index.html'), 'utf8');
+        assert.equal((html.match(/<section class="reading-guide">/g) || []).length, 1, article.slug);
+        const block = html.split('<section class="reading-guide">')[1].split('</section>')[0];
+        assert.ok(block.includes('<p>'), article.slug);
+        assert.ok(article.guide.related.length >= 2 && !article.guide.related.includes(article.slug));
+        for (const slug of article.guide.related) assert.ok(block.includes('href="../' + slug + '/"'), slug);
+        const metadata = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+            .map(match => JSON.parse(match[1])).find(s => s['@type'] === 'BlogPosting');
+        assert.equal(metadata.datePublished.slice(0, 10), article.published);
+        assert.equal(metadata.dateModified, article.guide.updated);
+        const medium = 'img/blog/medium/' + path.basename(article.image) + '.webp';
+        if (fs.existsSync(path.join(temp, medium))) assert.ok(archive.includes(medium + '?v='), medium);
+    }
+    if (guided.length) console.log('Checked ' + guided.length + ' article guides and responsive covers.');
     // Line endings alone must not make a generated catalog stale or rewrite it.
     const catalogPath = path.join(temp, 'data/articles.json');
     const originalCatalog = fs.readFileSync(catalogPath);
