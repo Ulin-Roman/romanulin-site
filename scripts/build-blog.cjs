@@ -174,6 +174,11 @@ function renderLanding(html, prefix) {
     }
     // Replace the former client-only image selection on existing landing pages.
     html = html.replace(/\s*<script>\s*\/\/ Skip the speculative download[^<]*<\/script>/, '');
+    // Predict only the first-visit layout. Consent and analytics stay in privacy.js.
+    if (!html.includes('id="notice-layout"')) {
+        const layout = '<script id="notice-layout">(function(){let pending=true;try{pending=!localStorage.getItem("romanulin.analytics.v1")}catch{}if(pending)document.documentElement.classList.add("notice-pending")})()</script>';
+        html = html.replace('</head>', layout + '\n</head>');
+    }
     // Place mobile benefits before the first paint, without waiting for the footer script.
     if (!html.includes('id="hero-mobile-layout"')) {
         const layout = [
