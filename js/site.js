@@ -173,7 +173,7 @@ const syncHeroBenefitsPosition = () => {
     if (!heroStage || !heroMain || !heroCopy || !heroBenefits || !heroConsultButton) return;
 
     if (mobileHeroLayout.matches) {
-        heroCopy.insertBefore(heroBenefits, heroConsultButton);
+        if (heroBenefits.nextElementSibling !== heroConsultButton) heroCopy.insertBefore(heroBenefits, heroConsultButton);
     } else if (heroMain.nextElementSibling !== heroBenefits) {
         heroMain.insertAdjacentElement('afterend', heroBenefits);
     }
@@ -217,9 +217,11 @@ function initializeSnow(snowLayer) {
 
 // Calendar is initialized in the head, independently of a visitor's time zone.
 const holidaySeasonActive = () => window.holidaySeason?.active === true;
+const seasonalPortraits = document.querySelectorAll('.hero-seasonal-portrait');
+const failedHolidayImages = new WeakSet();
 const syncSeasonalPortrait = () => {
-    const active = holidaySeasonActive();
-    document.querySelectorAll('.hero-seasonal-portrait').forEach(image => {
+    seasonalPortraits.forEach(image => {
+        const active = holidaySeasonActive() && !failedHolidayImages.has(image);
         const source = active ? image.dataset.holidaySrc : image.dataset.regularSrc;
         if (image.getAttribute('src') !== source) image.setAttribute('src', source);
         image.classList.toggle('hero-holiday-portrait', active);
@@ -227,7 +229,16 @@ const syncSeasonalPortrait = () => {
         image.height = active ? 1248 : 1536;
     });
 };
-if (document.querySelector('.hero-seasonal-portrait')) {
+if (seasonalPortraits.length) {
+    seasonalPortraits.forEach(image => {
+        const fallback = () => {
+            if (image.getAttribute('src') !== image.dataset.holidaySrc || !image.dataset.regularSrc) return;
+            failedHolidayImages.add(image);
+            syncSeasonalPortrait();
+        };
+        image.addEventListener('error', fallback);
+        if (image.complete && !image.naturalWidth) fallback();
+    });
     syncSeasonalPortrait();
     window.addEventListener('holidayseasonchange', syncSeasonalPortrait);
 }
@@ -706,7 +717,8 @@ if (scrollTopButton) {
         window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
     });
 
-    syncScrollTopButton();
+    // Avoid a synchronous layout read while the rest of the page is being built.
+    window.addEventListener('pageshow', syncScrollTopButton);
     window.addEventListener('scroll', syncScrollTopButton, { passive: true });
 }
 

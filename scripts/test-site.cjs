@@ -9,7 +9,10 @@ const walk = directory => fs.readdirSync(directory, { withFileTypes: true }).fla
     const full = path.join(directory, entry.name);
     return entry.isDirectory() ? walk(full) : [full];
 });
-const htmlFiles = walk(root).filter(file => file.toLowerCase().endsWith('.html'));
+const siteFiles = walk(root);
+const titles = new Map();
+const descriptions = new Map();
+const htmlFiles = siteFiles.filter(file => file.toLowerCase().endsWith('.html'));
 const count = (html, regex) => (html.match(regex) || []).length;
 const attr = (tag, name) => tag.match(new RegExp(`\\s${name}=["']([^"']*)["']`, 'i'))?.[1];
 const localTarget = (htmlFile, value) => {
@@ -78,6 +81,15 @@ for (const file of htmlFiles) {
 
     const description = html.match(/<meta\s+name=["']description["']\s+content=["']([^"']*)["']/i)?.[1] || '';
     check(description.length >= 45 && description.length <= 190, `${relative}: длина description ${description.length}`);
+    const title = html.match(/<title>([\s\S]*?)<\/title>/i)?.[1]?.trim();
+    for (const [field, value, owners] of [['title', title, titles], ['description', description, descriptions]]) {
+        const key = (value || '').replace(/\s+/g, ' ').trim().toLowerCase();
+        check(key && !owners.has(key), relative + ': missing or duplicate ' + field + ' (first page: ' + owners.get(key) + ')');
+        owners.set(key, relative);
+    }
+    const preload = html.match(/<link [^>]*id="hero-preload"[^>]*>/)?.[0];
+    const portrait = html.match(/<img class="hero-seasonal-portrait[^"]*"[^>]*>/)?.[0];
+    if (portrait) check(preload && attr(preload, 'href') === attr(portrait, 'src'), relative + ': hero preload must match the selected image');
     const canonical = html.match(/<link\s+rel=["']canonical["']\s+href=["']([^"']+)["']/i)?.[1];
     if (canonical) {
         check(!canonicalOwners.has(canonical), `${relative}: canonical уже используется в ${canonicalOwners.get(canonical)}`);
@@ -139,5 +151,19 @@ check(new Set(sitemapUrls).size === sitemapUrls.length, 'sitemap.xml: повто
 check(sitemapUrls.length === canonicalOwners.size, `sitemap.xml: ${sitemapUrls.length} URL, canonical: ${canonicalOwners.size}`);
 for (const canonical of canonicalOwners.keys()) check(sitemapUrls.includes(canonical), `sitemap.xml: нет ${canonical}`);
 check((sitemap.match(/<lastmod>/g) || []).length === sitemapUrls.length, 'sitemap.xml: lastmod указан не для всех URL');
+// Check references from generated pages, social previews, styles and runtime catalogs.
+// A dynamic URL can be constructed at runtime, so report candidates without deleting them.
+const referencedImages = new Set(catalog.map(item => 'img/blog/' + item.image.split(/[?#]/)[0]));
+for (const file of siteFiles.filter(name => /\.(?:html|css|js|json|xml|svg)$/i.test(name))) {
+    const text = fs.readFileSync(file, 'utf8');
+    for (const match of text.matchAll(/\bimg\/[\w./-]+\.(?:avif|gif|ico|jpe?g|png|svg|webp)\b/gi)) {
+        referencedImages.add(match[0]);
+    }
+}
+const mediaFiles = walk(path.join(root, 'img')).filter(name => /\.(?:avif|gif|ico|jpe?g|png|svg|webp)$/i.test(name));
+const unused = mediaFiles.map(file => path.relative(root, file).split(path.sep).join('/')).filter(name => !referencedImages.has(name));
+console.log('Image audit: ' + mediaFiles.length + ' files, ' + unused.length + ' without static references.');
+for (const name of unused) console.log('Review image: ' + name);
+console.log('Unique metadata: ' + titles.size + ' titles, ' + descriptions.size + ' descriptions.');
 assert.deepEqual(errors, [], errors.join('\n'));
 console.log(`PASS: ${htmlFiles.length} страниц, ${canonicalOwners.size} canonical URL, ссылки, изображения, метаданные, JSON-LD и sitemap.`);

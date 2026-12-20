@@ -113,8 +113,8 @@ outputs.set(dataFile, JSON.stringify(articles, null, 2) + '\n');
 // Keep search-engine URLs in sync with additions and removals in the catalog.
 const latest = articles[0].published;
 // Dates of substantive page updates, not the daily view-counter refresh.
-const homepageUpdated = '2026-12-19';
-const websitePageUpdated = '2026-11-16';
+const homepageUpdated = '2026-12-20';
+const websitePageUpdated = '2026-12-20';
 const staticSitemapUrls = [
     { url: 'https://romanulin.ru/', lastmod: latest > homepageUpdated ? latest : homepageUpdated },
     { url: 'https://romanulin.ru/blog/', lastmod: latest },
@@ -164,8 +164,21 @@ function renderLanding(html, prefix) {
         tag = setTagAttribute(tag, 'height', holiday ? 1248 : 1536);
         return setTagAttribute(tag, 'src', source).replace(/ loading="lazy"/, '');
     });
+    // Preload only the selected variant, before the blocking season script.
+    const portrait = html.match(/<img class="hero-seasonal-portrait[^"]*"[^>]*>/)?.[0];
+    if (portrait) {
+        const preload = '<link rel="preload" as="image" fetchpriority="high" href="' + escape(attr(portrait, 'src')) + '" id="hero-preload">';
+        const existing = /<link [^>]*id="hero-preload"[^>]*>/;
+        html = existing.test(html) ? html.replace(existing, preload)
+            : html.replace(/<link rel="preload" href="[^"]+\.woff2"/, preload + '\n    $&');
+    }
     // Replace the former client-only image selection on existing landing pages.
     html = html.replace(/\s*<script>\s*\/\/ Skip the speculative download[^<]*<\/script>/, '');
+    // Predict only the first-visit layout. Consent and analytics stay in privacy.js.
+    if (!html.includes('id="notice-layout"')) {
+        const layout = '<script id="notice-layout">(function(){let pending=true;try{pending=!localStorage.getItem("romanulin.analytics.v1")}catch{}if(pending)document.documentElement.classList.add("notice-pending")})()</script>';
+        html = html.replace('</head>', layout + '\n</head>');
+    }
     // Place mobile benefits before the first paint, without waiting for the footer script.
     if (!html.includes('id="hero-mobile-layout"')) {
         const layout = [
