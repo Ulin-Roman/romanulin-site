@@ -2071,3 +2071,19 @@ h6 {
 .cases-followup > p {
     font-weight: 800 !important;
 }
+
+/* Editorial links stay visible with JavaScript disabled. */
+.article-body .reading-guide { margin: 32px 0; padding: 22px 0 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.article-body .reading-guide h2 { margin: 0 0 12px; font-size: 1.28em; line-height: 1.3; letter-spacing: -.02em; }
+.article-body .reading-guide p { margin: 0 0 16px; }
+.article-body .reading-guide ul { margin: 12px 0 0; gap: 8px; padding-left: 1.25em; line-height: 1.5; }
+.reading-guide a, .blog-start a, .case-guide-link a, .project-explainer a, .faq-answer p a { color: var(--cyan); text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+.blog-start { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 22px; margin: -8px auto 32px; font-size: 16px; line-height: 1.55; }
+.case-guide-link { margin: 24px auto 0; text-align: center; line-height: 1.55; }
+.project-explainer { max-width: 77ch; margin: 16px 0 26px; font-size: 17px; color: var(--muted); line-height: 1.65; }
+.project-explainer h3 { margin: 24px 0 8px; font-size: 1.2em; color: var(--ice); line-height: 1.3; }
+.project-explainer p { margin: 0 0 12px; }
+@media (max-width: 680px) {
+    .project-explainer { font-size: 16px; }
+    .blog-start { gap: 10px 16px; font-size: 15px; }
+}
