@@ -12,6 +12,7 @@ const write = (name, value) => {
     fs.writeFileSync(target, value);
 };
 try {
+    fs.cpSync(path.join(root, 'scripts/generator'), path.join(temp, 'scripts/generator'), {recursive: true});
     for (const name of ['index.html', 'sozdanie-saitov/index.html', 'blog/index.html', 'js/article.js', 'data/articles.json', 'sitemap.xml', 'scripts/build-blog.cjs', 'scripts/build-common.cjs']) {
         write(name, fs.readFileSync(path.join(root, name)));
     }

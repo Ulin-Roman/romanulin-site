@@ -21,6 +21,7 @@ try {
     for (const invalid of ['-2', '', '1.2', '253402300800']) assert.throws(() => buildTimestamp(invalid), RangeError);
     assert.equal(withVersion('a.js?theme=dark&amp;v=old&amp;lang=ru#top', 'fresh'), 'a.js?theme=dark&amp;v=fresh&amp;lang=ru#top');
     assert.equal(withVersion('a.js?key=v=x&v=old#v=anchor', 'fresh'), 'a.js?key=v=x&v=fresh#v=anchor');
+    fs.cpSync(path.join(root, 'scripts/generator'), path.join(temp, 'scripts/generator'), {recursive: true});
     for (const file of ['scripts/version-assets.cjs', 'scripts/build-common.cjs']) write(file, fs.readFileSync(path.join(root, file)));
     for (const name of ['css/winter.css', 'css/privacy.css', 'css/reklama.css', 'js/site.js', 'js/article.js', 'js/season.js', 'js/privacy.js', 'js/reklama.js', 'js/copy-platforms.js']) write(name, '/* ' + name + ' */\n');
     const html = '<!doctype html><html><head><link href="../../css/winter.css" rel="stylesheet"><link href="../../css/privacy.css" rel="stylesheet"><link href="../../css/reklama.css" rel="stylesheet"><link href="https://fonts.example/style.css" rel="stylesheet"></head><body>'
