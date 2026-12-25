@@ -2,6 +2,31 @@
 declare(strict_types=1);
 
 namespace RomanUlin\Channel {
+    // Only fixed codes may reach the private retry record. Never store upstream
+    // text, request URLs, exception messages or response bodies.
+    final class RefreshError extends \RuntimeException
+    {
+        public function __construct(string $reason)
+        {
+            parent::__construct(in_array($reason, [
+                'access', 'subscription', 'quota', 'throttle', 'outdated', 'configuration',
+                'network', 'timeout', 'http', 'provider', 'payload', 'storage',
+            ], true) ? $reason : 'unavailable');
+        }
+
+        public static function forResponse($error): self
+        {
+            $codes = [
+                'token_invalid' => 'access', 'empty_token' => 'access',
+                'no_active_subscription' => 'subscription',
+                'quota_requests_reached' => 'quota', 'quota_channel_reached' => 'quota',
+                'quota_foreign_channel' => 'quota', 'flood_control_10' => 'throttle',
+                'flood_control_60' => 'throttle', 'outdated_statistics' => 'outdated',
+            ];
+            return new self(is_string($error) ? ($codes[$error] ?? 'provider') : 'provider');
+        }
+    }
+
     final class MetricSet
     {
         public const CHANNEL = '@direct_ulin';
@@ -37,16 +62,16 @@ namespace RomanUlin\Channel {
         public static function fetch(string $token): ?array
         {
             if ($token === '' || !function_exists('curl_init')) {
-                return null;
+                throw new RefreshError('configuration');
             }
             $params = http_build_query(['token' => $token, 'channelId' => self::CHANNEL]);
             $handle = curl_init('https://api.tgstat.ru/channels/stat?' . $params);
             if (!$handle) {
-                return null;
+                throw new RefreshError('configuration');
             }
             $body = '';
             try {
-                curl_setopt_array($handle, [
+                if (!curl_setopt_array($handle, [
                     CURLOPT_CONNECTTIMEOUT => 3, CURLOPT_TIMEOUT => 7,
                     CURLOPT_FOLLOWLOCATION => false, CURLOPT_PROTOCOLS => CURLPROTO_HTTPS,
                     CURLOPT_SSL_VERIFYPEER => true, CURLOPT_SSL_VERIFYHOST => 2,
@@ -58,15 +83,28 @@ namespace RomanUlin\Channel {
                         $body .= $part;
                         return strlen($part);
                     },
-                ]);
-                if (!curl_exec($handle) || curl_getinfo($handle, CURLINFO_HTTP_CODE) !== 200) {
-                    return null;
+                ])) {
+                    throw new RefreshError('configuration');
                 }
+                if (!curl_exec($handle)) {
+                    throw new RefreshError(curl_errno($handle) === CURLE_OPERATION_TIMEDOUT ? 'timeout' : 'network');
+                }
+                $status = curl_getinfo($handle, CURLINFO_HTTP_CODE);
             } finally {
                 curl_close($handle);
             }
             $payload = json_decode($body, true);
-            return is_array($payload) ? self::parse($payload) : null;
+            if (($payload['status'] ?? '') === 'error') {
+                throw RefreshError::forResponse($payload['error'] ?? null);
+            }
+            if ($status !== 200) {
+                throw new RefreshError('http');
+            }
+            $metrics = is_array($payload) ? self::parse($payload) : null;
+            if ($metrics === null) {
+                throw new RefreshError('payload');
+            }
+            return $metrics;
         }
     }
 
@@ -184,13 +222,20 @@ namespace RomanUlin\Channel {
                 if (!$this->write($cooldown, ['after' => $this->now + 300])) {
                     return $this->response($row);
                 }
-                $values = $fetch($token);
-                $safe = is_array($values) ? MetricSet::project($values) : null;
-                if ($safe) {
-                    $fresh = ['metrics' => $safe, 'fetchedAt' => $this->now];
-                    if ($this->write($file, $fresh)) {
-                        $row = $fresh;
+                try {
+                    $values = $fetch($token);
+                    $safe = is_array($values) ? MetricSet::project($values) : null;
+                    if (!$safe) {
+                        throw new RefreshError('payload');
                     }
+                    $fresh = ['metrics' => $safe, 'fetchedAt' => $this->now];
+                    if (!$this->write($file, $fresh)) {
+                        throw new RefreshError('storage');
+                    }
+                    $row = $fresh;
+                } catch (\Throwable $error) {
+                    $reason = $error instanceof RefreshError ? $error->getMessage() : 'unavailable';
+                    $this->write($cooldown, ['after' => $this->now + 300, 'reason' => $reason]);
                 }
             } catch (\Throwable $failure) {
                 // Return the previous metrics without forwarding transport details.

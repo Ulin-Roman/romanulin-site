@@ -41,6 +41,29 @@ try {
     tgstat_cached($dir, 'test-only', 1, $fetch, 300000);
     check($calls === 3, 'concurrent refresh serves cache');
     flock($lock, LOCK_UN); fclose($lock);
+    $failures = [
+        'no_active_subscription' => 'subscription', 'token_invalid' => 'access',
+        'quota_requests_reached' => 'quota', 'flood_control_60' => 'throttle',
+        'outdated_statistics' => 'outdated', 'arbitrary text from provider' => 'provider',
+    ];
+    $at = 400000;
+    foreach ($failures as $upstream => $reason) {
+        $fake = static function () use ($upstream) {
+            throw \RomanUlin\Channel\RefreshError::forResponse($upstream);
+        };
+        $stale = tgstat_cached($dir, 'not-a-token', 2, $fake, $at);
+        $retry = json_decode(file_get_contents($dir . '/direct-ulin-retry.json'), true);
+        check($retry === ['after' => $at + 300, 'reason' => $reason], 'private fixed diagnostic: ' . $reason);
+        check($stale['metrics'] === $metrics && $stale['stale'] &&
+            array_keys($stale) === ['channel', 'metrics', 'updatedAt', 'stale'], 'public response unchanged');
+        $at += 301;
+    }
+    tgstat_cached($dir, 'not-a-token', 2, $failure, $at);
+    check(json_decode(file_get_contents($dir . '/direct-ulin-retry.json'), true) ===
+        ['after' => $at + 300, 'reason' => 'unavailable'], 'exception text never stored');
+    tgstat_cached($dir, 'not-a-token', 2, $fetch, $at + 301);
+    check(json_decode(file_get_contents($dir . '/direct-ulin-retry.json'), true) ===
+        ['after' => $at + 601], 'recovery clears diagnostic');
     check(!tgstat_outside_root(__DIR__, dirname(__DIR__)) && tgstat_outside_root($dir, dirname(__DIR__)), 'public cache forbidden');
     $public = $dir . '/public';
     $private = $public . '/.romanulin-private';
