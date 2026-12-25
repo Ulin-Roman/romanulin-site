@@ -1,7 +1,7 @@
 // Version all public stylesheets and scripts; preserve page-relative URLs.
 const fs = require('node:fs');
 const path = require('node:path');
-const { createHash } = require('node:crypto');
+const { normalizeLineEndings, preserveLineEndings, assetVersion, withVersion } = require('./build-common.cjs');
 
 const root = path.resolve(__dirname, '..');
 const checkOnly = process.argv.includes('--check');
@@ -10,8 +10,8 @@ const assetNames = ['css', 'js'].flatMap(directory => fs.readdirSync(path.join(r
     .map(entry => directory + '/' + entry.name)).sort();
 const versions = new Map(assetNames.map(name => {
     // Git may check out CRLF on Windows and LF on the deployment runner.
-    const content = fs.readFileSync(path.join(root, name), 'utf8').replace(/\r\n/g, '\n');
-    return [path.resolve(root, name), createHash('sha256').update(content).digest('hex').slice(0, 12)];
+    const content = normalizeLineEndings(fs.readFileSync(path.join(root, name), 'utf8'));
+    return [path.resolve(root, name), assetVersion(content)];
 }));
 
 const walk = directory => fs.readdirSync(directory, { withFileTypes: true })
@@ -34,11 +34,10 @@ function versionUrl(value, file) {
         : path.resolve(path.dirname(file), decoded);
     const version = versions.get(target);
     if (!version) return value;
-    const fragment = value.includes('#') ? value.slice(value.indexOf('#')) : '';
-    return `${pathname}?v=${version}${fragment}`;
+    return withVersion(value, version);
 }
 
-const changed = [];
+const pending = new Map();
 const files = walk(root);
 for (const file of files) {
     const original = fs.readFileSync(file, 'utf8');
@@ -53,9 +52,13 @@ for (const file of files) {
         tag.replace(/(\s(?:href|src)\s*=\s*)(["'])([^"']*)\2/gi,
             (_, prefix, quote, value) => `${prefix}${quote}${versionUrl(value, file)}${quote}`));
     if (updated === original) continue;
-    changed.push(path.relative(root, file).replace(/\\/g, '/'));
-    if (!checkOnly) fs.writeFileSync(file, updated);
+    pending.set(file, preserveLineEndings(original, updated));
 }
+
+// Validate all pages before writing any. A missing stylesheet must not leave
+// already visited pages at a newer version than the rest of the site.
+if (!checkOnly) for (const [file, updated] of pending) fs.writeFileSync(file, updated);
+const changed = [...pending.keys()].map(file => path.relative(root, file).split(path.sep).join('/'));
 
 if (checkOnly && changed.length) {
     console.error(`Stale common asset versions in ${changed.length} HTML files. Run npm run build:\n${changed.join('\n')}`);

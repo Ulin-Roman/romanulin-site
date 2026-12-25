@@ -13,13 +13,21 @@ const write = (name, value) => {
 };
 const digest = value => crypto.createHash('sha256').update(value.replace(/\r\n/g, '\n')).digest('hex').slice(0, 12);
 try {
-    write('scripts/version-assets.cjs', fs.readFileSync(path.join(root, 'scripts/version-assets.cjs')));
+    const { buildTimestamp, withVersion, preserveLineEndings } = require('./build-common.cjs');
+    assert.equal(preserveLineEndings('a\r\nb', 'a\nb\r\nc'), 'a\r\nb\r\nc');
+    assert.equal(preserveLineEndings('a\nb', 'a\nb\nc'), 'a\nb\nc');
+    assert.equal(buildTimestamp('0'), 0);
+    assert.equal(buildTimestamp('1798750800'), 1798750800000);
+    for (const invalid of ['-2', '', '1.2', '253402300800']) assert.throws(() => buildTimestamp(invalid), RangeError);
+    assert.equal(withVersion('a.js?theme=dark&amp;v=old&amp;lang=ru#top', 'fresh'), 'a.js?theme=dark&amp;v=fresh&amp;lang=ru#top');
+    assert.equal(withVersion('a.js?key=v=x&v=old#v=anchor', 'fresh'), 'a.js?key=v=x&v=fresh#v=anchor');
+    for (const file of ['scripts/version-assets.cjs', 'scripts/build-common.cjs']) write(file, fs.readFileSync(path.join(root, file)));
     for (const name of ['css/winter.css', 'css/privacy.css', 'css/reklama.css', 'js/site.js', 'js/article.js', 'js/season.js', 'js/privacy.js', 'js/reklama.js', 'js/copy-platforms.js']) write(name, '/* ' + name + ' */\n');
     const html = '<!doctype html><html><head><link href="../../css/winter.css" rel="stylesheet"><link href="../../css/privacy.css" rel="stylesheet"><link href="../../css/reklama.css" rel="stylesheet"><link href="https://fonts.example/style.css" rel="stylesheet"></head><body>'
         + ['site', 'article', 'privacy', 'reklama', 'copy-platforms'].map(name => '<script src="../../js/' + name + '.js#keep"></script>').join('')
         + '<script src="https://external.example/file.js"></script></body></html>';
     write('blog/test/index.html', html);
-    const run = (...args) => execFileSync(process.execPath, ['scripts/version-assets.cjs', ...args], { cwd: temp, encoding: 'utf8' });
+    const run = (...args) => execFileSync(process.execPath, ['scripts/version-assets.cjs', ...args], { cwd: temp, encoding: 'utf8', stdio: 'pipe' });
     run();
     run('--check');
     let updated = fs.readFileSync(path.join(temp, 'blog/test/index.html'), 'utf8');
@@ -39,6 +47,14 @@ try {
     assert.notEqual(nextVersion, oldVersion, 'daily article updates must use a fresh browser-cache URL');
     assert.equal(nextVersion, digest('/* changed daily article counters */\n'));
     assert.equal((updated.match(/season\.js/g) || []).length, 1);
+    write('extra.html', '<link href="css/winter.css?theme=dark#anchor" rel="stylesheet">');
+    write('zzz.html', '<p>invalid page</p>');
+    assert.throws(() => run(), /Missing shared stylesheet/);
+    assert.equal(fs.readFileSync(path.join(temp, 'extra.html'), 'utf8'), '<link href="css/winter.css?theme=dark#anchor" rel="stylesheet">');
+    write('zzz.html', '<link href="css/winter.css" rel="stylesheet">');
+    run();
+    run('--check');
+    assert.ok(fs.readFileSync(path.join(temp, 'extra.html'), 'utf8').includes('theme=dark&amp;v=' + digest('/* css/winter.css */\n') + '#anchor'));
     console.log('PASS: all runtime CSS/JS versions, daily article cache refresh, relative/external URLs, fragments, CRLF and single calendar bootstrap.');
 } finally {
     const resolvedTemp = path.resolve(temp);

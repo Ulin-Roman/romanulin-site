@@ -1,7 +1,7 @@
 // Article data is shared by the landing pages, blog index and article sidebar.
 const fs = require('node:fs');
 const path = require('node:path');
-const { createHash } = require('node:crypto');
+const { normalizeLineEndings, preserveLineEndings, assetVersion, buildTimestamp } = require('./build-common.cjs');
 const root = path.resolve(__dirname, '..');
 const read = name => fs.readFileSync(path.join(root, name), 'utf8');
 const outputs = new Map();
@@ -28,7 +28,7 @@ const previewData = article => {
 };
 const imageVersions = new Map();
 const versionImage = file => {
-    if (!imageVersions.has(file)) imageVersions.set(file, createHash('sha256').update(fs.readFileSync(path.join(root, file))).digest('hex').slice(0, 12));
+    if (!imageVersions.has(file)) imageVersions.set(file, assetVersion(fs.readFileSync(path.join(root, file))));
     return file + '?v=' + imageVersions.get(file);
 };
 const cardData = article => {
@@ -82,9 +82,10 @@ if (fs.existsSync(path.join(root, dataFile))) {
 for (const article of articles) article.description = normalizeDescription(article.description);
 
 // A new article page is enough: discover its metadata on the next build.
+const catalogSlugs = new Set(articles.map(article => article.slug));
 for (const entry of fs.readdirSync(path.join(root, 'blog'), { withFileTypes: true })) {
     if (!entry.isDirectory() || !fs.existsSync(path.join(root, 'blog', entry.name, 'index.html'))) continue;
-    if (articles.some(a => a.slug === entry.name)) continue;
+    if (catalogSlugs.has(entry.name)) continue;
     const html = read(`blog/${entry.name}/index.html`);
     const schemas = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1]));
     const schema = schemas.find(s => s['@type'] === 'BlogPosting');
@@ -104,7 +105,7 @@ const seen = new Set();
 for (const a of articles) {
     if (seen.has(a.slug) || !/^[a-z0-9-]+$/.test(a.slug)) throw new Error(`Duplicate/invalid slug: ${a.slug}`);
     seen.add(a.slug);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(a.published) || !Number.isFinite(Date.parse(a.published))) throw new Error(`Invalid date: ${a.slug}`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(a.published) || !Number.isFinite(Date.parse(a.published)) || new Date(a.published).toISOString().slice(0, 10) !== a.published) throw new Error(`Invalid date: ${a.slug}`);
     if (!fs.existsSync(path.join(root, 'blog', a.slug, 'index.html'))) throw new Error(`Missing page: ${a.slug}`);
     if (!fs.existsSync(path.join(root, a.image))) throw new Error(`Missing image: ${a.image}`);
 }
@@ -234,7 +235,7 @@ function replaceCards(html, className, items, isPreview, rootPrefix) {
 // The scheduled Moscow build exposes the correct LCP URL to the HTML preload scanner.
 // site.js still follows calendar changes in pages that are already open.
 const calendar = path.join(root, 'js/season.js');
-const holiday = fs.existsSync(calendar) ? require(calendar).getSeasonState().active : null;
+const holiday = fs.existsSync(calendar) ? require(calendar).getSeasonState(buildTimestamp()).active : null;
 function renderLanding(html, prefix) {
     html = replaceCards(html, 'blog-track', articles.slice(0, 3), true, prefix);
     if (holiday === null) return html;
@@ -422,14 +423,15 @@ const related = articles.map(a => {
 });
 outputs.set('js/article.js', site.replace(catalogPattern, () => 'const articleCatalog = ' + JSON.stringify(related).replace(/</g, '\\u003c') + ';'));
 // A Windows checkout may use CRLF while generated JSON and XML use LF.
-const normalizeLineEndings = value => value.replace(/\r\n/g, '\n');
 const stale = [...outputs].filter(([file, value]) => !fs.existsSync(path.join(root, file)) || normalizeLineEndings(read(file)) !== normalizeLineEndings(value));
 if (process.argv.includes('--check')) {
     if (stale.length) throw new Error('Run npm run build; outdated: ' + stale.map(([f]) => f).join(', '));
 } else {
     for (const [file, value] of stale) {
         fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
-        fs.writeFileSync(path.join(root, file), value);
+        const filename = path.join(root, file);
+        const existing = fs.existsSync(filename) ? read(file) : '';
+        fs.writeFileSync(filename, preserveLineEndings(existing, value));
     }
 }
 console.log(`${articles.length} articles; first: ${articles[0].published} — ${articles[0].title}; ${stale.length} updated files`);

@@ -12,7 +12,7 @@ const write = (name, value) => {
     fs.writeFileSync(target, value);
 };
 try {
-    for (const name of ['index.html', 'sozdanie-saitov/index.html', 'blog/index.html', 'js/article.js', 'data/articles.json', 'sitemap.xml', 'scripts/build-blog.cjs']) {
+    for (const name of ['index.html', 'sozdanie-saitov/index.html', 'blog/index.html', 'js/article.js', 'data/articles.json', 'sitemap.xml', 'scripts/build-blog.cjs', 'scripts/build-common.cjs']) {
         write(name, fs.readFileSync(path.join(root, name)));
     }
     for (const a of articles) {
@@ -59,6 +59,11 @@ try {
         run();
         assert.deepEqual(fs.readFileSync(catalogPath), fixture, 'build must not rewrite an EOL-only difference');
     }
+    write('data/articles.json', originalCatalog);
+    const invalid = JSON.parse(originalCatalog);
+    invalid[0].published = '2026-02-29';
+    write('data/articles.json', JSON.stringify(invalid));
+    assert.throws(() => run(), /Invalid date/);
     write('data/articles.json', originalCatalog);
     // Normalizing EOL must still reject an actual stale generated URL.
     const sitemapBefore = fs.readFileSync(path.join(temp, 'sitemap.xml'));
